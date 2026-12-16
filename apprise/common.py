@@ -118,29 +118,29 @@ class ConfigFormat(str, Enum):
 CONFIG_FORMATS: frozenset[str] = frozenset(e.value for e in ConfigFormat)
 
 
-class ContentIncludeMode(str, Enum):
-    """The different Content inclusion modes.
+class FilterResult(str, Enum):
+    """What AppriseURLFilter or ApprisePathFilter decided about a value."""
 
-    All content based plugins will have one of these associated with it.
-    """
+    # It may be used
+    ALLOWED = "allowed"
 
-    # - Content inclusion of same type only; hence a file:// can include
-    #   a file://
-    # - Cross file inclusion is not allowed unless insecure_includes (a flag)
-    #   is set to True. In these cases STRICT acts as type ALWAYS
-    STRICT = "strict"
+    # A deny rule matches it
+    DENIED = "denied"
 
-    # This content type can never be included
-    NEVER = "never"
+    # No allow rule matches it
+    NOT_ALLOWED = "not_allowed"
 
-    # This content can always be included
-    ALWAYS = "always"
+    # It can't be read as a web address or a file path
+    INVALID = "invalid"
 
+    # The deny list holds "internal" and the host is on the local network
+    INTERNAL = "internal"
 
-# Define our file inclusion types so we can verify if we need to
-CONTENT_INCLUDE_MODES: frozenset[str] = frozenset(
-    e.value for e in ContentIncludeMode
-)
+    # The deny list holds "internal" and the host has no address at all
+    UNRESOLVED = "unresolved"
+
+    # It names a Windows file stream (file.txt::$DATA)
+    STREAM = "stream"
 
 
 class ContentLocation(str, Enum):
@@ -154,6 +154,8 @@ class ContentLocation(str, Enum):
 
     Obviously local uses of apprise can access both local and remote type
     files.
+
+    NOTE: This will be deprecated in future versions.
     """
 
     # Content is located locally (on the same server as apprise)
